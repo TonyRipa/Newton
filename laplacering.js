@@ -1,6 +1,6 @@
 
 // Author:	Anthony John Ripa
-// Date:	2/10/2026
+// Date:	2026.12.10
 // LaplaceRing: a datatype for representing the Laplace Transform
 
 class laplacering extends abstractpolynomial {
@@ -248,11 +248,14 @@ class laplacering extends abstractpolynomial {
 			let c = point[0].unscale(n.fact())
 			let a = point[1]
 			let term = []
-			push(term,coef(c))
-			push(term,power(b,n))
-			push(term,exp(a,b))
-			term = term.join('*').replace(/\*\*/g,'*')
-			if (term === '') term = 1
+			if (a.is0() && n.is0()) {
+				term = c.toString(null, true)
+			} else {
+				push(term,coef(c))
+				push(term,power(b,n))
+				push(term,exp(a,b))
+				term = term.join('*').replace(/\*\*/g,'*')				
+			}
 			ret += '+' + term
 		}
 		if (ret == '') ret = '+0'

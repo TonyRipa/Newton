@@ -1,7 +1,7 @@
 
 /*
 	Author:	Anthony John Ripa
-	Date:	2026.10.15
+	Date:	2026.11.15
 	Lisp:	A Constraint Solver
 */
 
@@ -74,7 +74,6 @@ class Lisp {
 
 	static maketable(type) {			//	+2025.5
 		if (type === undefined || type === '') type = 'Any'	//	+2025.3
-		//if (type === undefined || type === '') type = 'Any'	//	+2025.3	//	-2026.7
 		if (math.typeOf(type) === 'Object') return x => type[x]	?? (x==x.toUpperCase() ? 'Any' : 'Indeterminate')	//	+2026.7
 		return x => x==x.toUpperCase() ? type : 'Indeterminate'
 	}
@@ -133,10 +132,17 @@ class Lisp {
 				}
 		}
 		if (type(l)=='OperatorNode' && ground(r)) {
+			let myop = op(l)									//	+2026.11
 			//let anti = {'+': '-', '*': '/'}[op(l)]			//	-2026.10
 			let anti = {'+': '-', '-': '+', '*': '/'}[op(l)]	//	+2026.10
 			let [L,R] = args(l)
-			if ( ground(L) && !ground(R)) return Lisp.solvelisp(['=',[op(l),R,L],r], symboltable)
+			//if ( ground(L) && !ground(R)) return Lisp.solvelisp(['=',[op(l),R,L],r], symboltable)	//	-2026.11
+			if ( ground(L) && !ground(R)) {						//	+2026.11
+				let eqn = (myop == '-')
+					? ['=' ,       R    , [myop,L,r] ]
+					: ['=' , [myop,R,L] ,         r  ]
+				return Lisp.solvelisp(eqn, symboltable)
+			}
 			if (!ground(L) &&  ground(R)) {
 				var myvar = L
 				var mytype = symboltable(myvar)
